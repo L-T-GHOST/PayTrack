@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PayTrack — SRS & System Design Specification</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral' });
+  </script>
+  <style>
+    :root {
+      --primary: #1A1A24;
+      --accent: #D4A373;
+      --accent-glow: rgba(212, 163, 115, 0.15);
+      --bg: #F8F9FA;
+      --card-bg: #FFFFFF;
+      --border: #E5E7EB;
+      --text: #1F2937;
+      --text-muted: #4B5563;
+      --success: #10B981;
+      --warning: #F59E0B;
+      --danger: #EF4444;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      padding: 40px 20px;
+    }
+
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      background: var(--card-bg);
+      padding: 60px 70px;
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.06);
+      border: 1px solid var(--border);
+    }
+
+    .header {
+      border-bottom: 2px solid var(--accent);
+      padding-bottom: 25px;
+      margin-bottom: 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+
+    .logo-area h1 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 34px;
+      color: var(--primary);
+      font-weight: 800;
+      letter-spacing: -0.5px;
+    }
+
+    .logo-area p {
+      color: var(--accent);
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: 13px;
+      letter-spacing: 1.5px;
+      margin-top: 4px;
+    }
+
+    .doc-meta {
+      text-align: right;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .doc-meta span {
+      display: inline-block;
+      background: #EFF6FF;
+      color: #1D4ED8;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-weight: 600;
+      margin-top: 4px;
+    }
+
+    h2 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 24px;
+      color: var(--primary);
+      margin-top: 40px;
+      margin-bottom: 18px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    h3 {
+      font-size: 18px;
+      color: var(--primary);
+      margin-top: 24px;
+      margin-bottom: 12px;
+      font-weight: 700;
+    }
+
+    p { margin-bottom: 16px; color: var(--text); }
+
+    ul, ol {
+      margin-bottom: 20px;
+      padding-left: 24px;
+    }
+
+    li { margin-bottom: 8px; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 24px 0;
+      font-size: 14px;
+    }
+
+    table th, table td {
+      border: 1px solid var(--border);
+      padding: 12px 16px;
+      text-align: left;
+    }
+
+    table th {
+      background-color: #F9FAFB;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    table tr:nth-child(even) td {
+      background-color: #FAFAFA;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .badge-paid { background: #D1FAE5; color: #065F46; }
+    .badge-pending { background: #FEF3C7; color: #92400E; }
+    .badge-risk-high { background: #FEE2E2; color: #991B1B; }
+    .badge-risk-med { background: #FEF3C7; color: #92400E; }
+    .badge-risk-low { background: #E0E7FF; color: #3730A3; }
+
+    .callout {
+      background: #F8FAFC;
+      border-left: 4px solid var(--accent);
+      padding: 16px 20px;
+      border-radius: 0 8px 8px 0;
+      margin: 20px 0;
+    }
+
+    .callout-title {
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 6px;
+    }
+
+    .diagram-container {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      margin: 24px 0;
+      display: flex;
+      justify-content: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+    }
+
+    .print-btn {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      background: var(--primary);
+      color: #FFF;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 30px;
+      font-weight: 600;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+      z-index: 1000;
+    }
+    .print-btn:hover {
+      background: #2D2D3F;
+      transform: translateY(-2px);
+    }
+
+    @media print {
+      body { background: #FFF; padding: 0; }
+      .container { box-shadow: none; border: none; padding: 0; max-width: 100%; }
+      .print-btn { display: none; }
+      .diagram-container { page-break-inside: avoid; border: 1px solid #CCC; }
+      h2 { page-break-before: always; }
+      h2:first-of-type { page-break-before: avoid; }
+    }
+  </style>
+</head>
+<body>
+
+  <button class="print-btn" onclick="window.print()">
+    <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+    Save as PDF / Print
+  </button>
+
+  <div class="container">
+    <div class="header">
+      <div class="logo-area">
+        <h1>PayTrack</h1>
+        <p>Smart Merchant Mobile POS & Auto-Reconciliation</p>
+      </div>
+      <div class="doc-meta">
+        <div><strong>Doc Ref:</strong> PT-SRS-2026-V1.0</div>
+        <div><strong>Date:</strong> September 2026</div>
+        <div><span>APPROVED BASELINE</span></div>
+      </div>
+    </div>
+
+    <!-- Section 1 -->
+    <h2>1. Executive Summary & Product Vision</h2>
+    <p><strong>PayTrack (Smart Merchant)</strong> is a mobile-first digital counter assistant created for small and medium retail merchants (Kirana stores, food stalls, tea vendors, and bakeries). It solves the daily operational friction of verifying digital UPI and QR-code payments during peak customer rush hours.</p>
+
+    <div class="callout">
+      <div class="callout-title">The Real-World Shopkeeper Problem</div>
+      Shopkeepers are forced to stop packing groceries or serving food to unlock their phones, refresh SMS apps, or strain to hear noisy rental "soundboxes." Scammers also use fake payment screens to walk away without actually paying.
+    </div>
+
+    <p><strong>How PayTrack Solves It:</strong></p>
+    <ul>
+      <li><strong>2-Tap Billing:</strong> Quick tap items from a visual catalog or speak the sale aloud.</li>
+      <li><strong>Background Notification Listening:</strong> Securely reads incoming UPI/bank alerts from PhonePe, Google Pay, Paytm, and bank apps without requiring cloud soundboxes.</li>
+      <li><strong>Auto-Reconciliation Engine:</strong> Automatically matches incoming payment amounts and timestamps against open bills within 5 minutes, instantly marking them <strong>PAID</strong>.</li>
+      <li><strong>Zero Discrepancies:</strong> Delayed payments are placed into an easy 1-tap review banner.</li>
+    </ul>
+
+    <!-- Section 2 -->
+    <h2>2. Software Requirements Specification (SRS)</h2>
+    <p>This section defines the formal system requirements using simplified IEEE 830 principles.</p>
+
+    <h3>2.1 Glossary of Non-Technical Terms</h3>
+    <table>
+      <thead>
+        <tr><th>Term</th><th>Simple Plain-English Meaning</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Pending Sale</strong></td><td>A bill entered at the counter that is waiting for payment confirmation.</td></tr>
+        <tr><td><strong>Paid Sale</strong></td><td>A bill where genuine payment has been verified via a bank alert.</td></tr>
+        <tr><td><strong>Auto-Reconciliation</strong></td><td>The software automatically comparing bank alert amounts against open bills to mark them paid.</td></tr>
+        <tr><td><strong>Dedupe Key (Fingerprint)</strong></td><td>A unique ID (such as a UPI Ref/UTR number) that ensures an alert is never counted twice.</td></tr>
+        <tr><td><strong>Stale Transaction</strong></td><td>A bill that has stayed unpaid past 7 minutes, warning the merchant that the customer might have left without paying.</td></tr>
+      </tbody>
+    </table>
+
+    <h3>2.2 Core Feature Modules</h3>
+    <ul>
+      <li><strong>Module 1 — Smart Sales Recording:</strong> Quick tap product tiles (+ / - counters), custom item entry, customer tagging, and real-time total calculation.</li>
+      <li><strong>Module 2 — Automated Payment Detection:</strong> Background Android notification listener, amount/timestamp extraction, deduplication, and 5-minute matching window.</li>
+      <li><strong>Module 3 — Digital Ledger & Review:</strong> Filterable feed (All / Paid / Pending), search, amber review banner for unmatched payments, and 1-tap manual linking.</li>
+      <li><strong>Module 4 — Customer Khata (Credit):</strong> Tracks customer credit history, outstanding balances, and partial payment settlements.</li>
+      <li><strong>Module 5 — Item Catalog:</strong> Manage products, prices, categories, and stock availability with offline caching.</li>
+      <li><strong>Module 6 — Daily Business Insights:</strong> Daily revenue summary, hourly sales trend charts, and top-selling product breakdowns.</li>
+    </ul>
+
+    <!-- Section 3 -->
+    <h2>3. Visual UML Diagrams & System Architecture</h2>
+
+    <h3>3.1 System Use Case Diagram</h3>
+    <div class="diagram-container">
+      <div class="mermaid">
+flowchart LR
+    Merchant((Shopkeeper))
+    AndroidOS((Android OS /<br/>Notification Listener))
+
+    subgraph System["PayTrack System"]
+        UC1["Record Sale / Bill"]
+        UC2["Browse & Filter Ledger"]
+        UC3["Review Unmatched Payments"]
+        UC4["Manage Item Catalog"]
+        UC5["View Daily Sales Insights"]
+        UC6["Track Customer Udhar / Khata"]
+        
+        UC7["Detect Bank / UPI Notification"]
+        UC8["Auto-Reconcile Payment"]
+        UC9["Flag Stale Transactions"]
+    end
+
+    Merchant --> UC1
+    Merchant --> UC2
+    Merchant --> UC3
+    Merchant --> UC4
+    Merchant --> UC5
+    Merchant --> UC6
+
+    AndroidOS --> UC7
+    UC7 --> UC8
+    UC8 -.->|Marks PAID| UC2
+    UC9 -.->|Raises Alert| UC2
+      </div>
+    </div>
+
+    <h3>3.2 System Architecture & Component Diagram</h3>
+    <div class="diagram-container">
+      <div class="mermaid">
+flowchart TD
+    subgraph Mobile["Merchant Smartphone (Android)"]
+        UI["Flutter Presentation Layer<br/>(Home, Ledger, Review, Insights)"]
+        Services["App Services Layer<br/>(ApiService, CatalogService)"]
+        Listener["NotificationListenerService<br/>(Background Alert Detector)"]
+    end
+
+    subgraph Backend["PayTrack Backend Server"]
+        API["FastAPI REST Endpoints<br/>(/transactions, /payments)"]
+        Parser["Payment Parser Engine<br/>(Regex Amount & UTR Extractor)"]
+        Matcher["Reconciliation Match Engine<br/>(5-Min Window & Deduplication)"]
+        DB[(Database Engine<br/>SQLite / PostgreSQL)]
+    end
+
+    subgraph Apps["Payment Apps"]
+        P1["Google Pay"]
+        P2["PhonePe"]
+        P3["Paytm / Banks"]
+    end
+
+    Apps -->|Push Notifications| Listener
+    Listener -->|POST /payments/raw| API
+    UI -->|POST /transactions| API
+    UI <-->|Fetch Live Feed & Reports| API
+
+    API --> Parser
+    Parser --> Matcher
+    Matcher <--> DB
+    API <--> DB
+      </div>
+    </div>
+
+    <h3>3.3 Sequence Diagram: Normal Auto-Reconciliation Flow</h3>
+    <div class="diagram-container">
+      <div class="mermaid">
+sequenceDiagram
+    autonumber
+    actor Customer
+    actor Merchant
+    participant App as Flutter Mobile App
+    participant OS as Android Notification Listener
+    participant Backend as Reconciliation Backend
+    participant DB as System Database
+
+    Merchant->>App: Taps items (Samosa x2) & "Save Sale"
+    App->>Backend: POST /transactions (₹50.0, "Samosa x2")
+    Backend->>DB: Insert Transaction (status: PENDING)
+    Backend-->>App: Return #T101 (PENDING)
+    App-->>Merchant: Display Pending Bill Card (₹50)
+
+    Customer->>Customer: Scans Counter QR & pays ₹50 via UPI
+    OS->>OS: Detects Alert: "Rs 50.00 credited via UPI Ref 987654"
+    OS->>Backend: POST /payments/raw (message, sender)
+    Backend->>Backend: Parse message: CREDIT, ₹50.0, UTR: 987654
+    Backend->>DB: Check Deduplication Key (Unique?)
+    Backend->>DB: Match PENDING transaction for ₹50 within 5 mins
+    DB-->>Backend: Found #T101 (created 20s ago)
+    Backend->>DB: UPDATE #T101 SET status = "PAID"
+    Backend-->>OS: 200 OK (Matched #T101)
+    
+    App->>Backend: Refresh / Poll
+    Backend-->>App: Return #T101 (PAID)
+    App-->>Merchant: Card glows EMERALD GREEN: "PAID ₹50.00"
+      </div>
+    </div>
+
+    <h3>3.4 State Machine Diagram: Transaction Lifecycle</h3>
+    <div class="diagram-container">
+      <div class="mermaid">
+stateDiagram-v2
+    [*] --> PENDING: Counter Sale Created
+
+    PENDING --> PAID: Automatic UPI Match<br/>(Exact Amount + Within 5 Mins)
+    PENDING --> STALE: Unpaid After 7 Minutes<br/>(Warning Banner Displayed)
+    PENDING --> PAID: Manual Merchant Link<br/>(From Review Screen)
+    PENDING --> CANCELLED: Customer Abandons Order
+
+    STALE --> PAID: Delayed Payment Arrived & Linked
+    STALE --> CANCELLED: Manually Cleared by Merchant
+
+    PAID --> [*]: Completed & Archived
+    CANCELLED --> [*]: Voided & Logged
+      </div>
+    </div>
+
+    <!-- Section 4 -->
+    <h2>4. Work Breakdown Structure (WBS)</h2>
+    <table>
+      <thead>
+        <tr><th>WBS Code</th><th>Work Package Name</th><th>Key Deliverable</th><th>Est. Days</th><th>Owner</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>1.1</strong></td><td>Counter Shadowing</td><td>Workflow & peak rush report</td><td>3 Days</td><td>Product Lead</td></tr>
+        <tr><td><strong>1.2</strong></td><td>Bank Alert Cataloging</td><td>Dataset of 150+ notification formats</td><td>2 Days</td><td>QA Lead</td></tr>
+        <tr><td><strong>2.1</strong></td><td>Database Modeling</td><td>SQLAlchemy models (Transaction, Payment)</td><td>2 Days</td><td>Backend Dev</td></tr>
+        <tr><td><strong>2.2</strong></td><td>Regex Parser Engine</td><td>Amount & UTR extraction algorithms</td><td>3 Days</td><td>Backend Dev</td></tr>
+        <tr><td><strong>2.3</strong></td><td>Matching Algorithm</td><td>5-minute window matching & deduplication</td><td>3 Days</td><td>Backend Dev</td></tr>
+        <tr><td><strong>3.1</strong></td><td>Flutter Theme & UI</td><td>Component tokens, dark/gold aesthetic</td><td>2 Days</td><td>Flutter Dev</td></tr>
+        <tr><td><strong>3.2</strong></td><td>Sales Entry Screen</td><td>Interactive item picker with real-time total</td><td>4 Days</td><td>Flutter Dev</td></tr>
+        <tr><td><strong>3.3</strong></td><td>Ledger Feed Screen</td><td>Searchable feed with status chips</td><td>3 Days</td><td>Flutter Dev</td></tr>
+        <tr><td><strong>3.4</strong></td><td>Payment Review Screen</td><td>Manual matching modal for delayed alerts</td><td>3 Days</td><td>Flutter Dev</td></tr>
+        <tr><td><strong>4.1</strong></td><td>Android Notification Listener</td><td>Native background detection service</td><td>4 Days</td><td>Android Lead</td></tr>
+        <tr><td><strong>5.1</strong></td><td>Stress & Race Testing</td><td>Test suite for simultaneous payments</td><td>2 Days</td><td>QA Lead</td></tr>
+        <tr><td><strong>6.1</strong></td><td>5-Store Pilot Launch</td><td>Live store deployment (1,000 real orders)</td><td>5 Days</td><td>Full Team</td></tr>
+      </tbody>
+    </table>
+
+    <!-- Section 5 -->
+    <h2>5. Risk Identification & Mitigation Plan</h2>
+    <table>
+      <thead>
+        <tr><th>Risk ID</th><th>Risk Description</th><th>Severity</th><th>Preventive Mitigation Strategy</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>R-01</strong></td>
+          <td>Background listener killed by Android battery manager</td>
+          <td><span class="badge badge-risk-high">HIGH</span></td>
+          <td>Use Android Foreground Service with low-profile icon; provide 1-tap in-app guide to disable battery optimization.</td>
+        </tr>
+        <tr>
+          <td><strong>R-02</strong></td>
+          <td>Two customers pay identical amounts (e.g. ₹20) at the same time</td>
+          <td><span class="badge badge-risk-high">HIGH</span></td>
+          <td>First-In, First-Matched rule matches the oldest pending bill first; subsequent alert matches the second bill.</td>
+        </tr>
+        <tr>
+          <td><strong>R-03</strong></td>
+          <td>Unusual bank SMS or regional numeral formats</td>
+          <td><span class="badge badge-risk-med">MED</span></td>
+          <td>Multi-pattern regex fallback; unparseable alerts safely routed to Payment Review banner for 1-tap manual confirmation.</td>
+        </tr>
+        <tr>
+          <td><strong>R-04</strong></td>
+          <td>Fake payment screenshot scams</td>
+          <td><span class="badge badge-risk-high">HIGH</span></td>
+          <td>Zero trust on customer's phone screen. Bills only turn PAID when authentic bank notification arrives on merchant's device.</td>
+        </tr>
+        <tr>
+          <td><strong>R-05</strong></td>
+          <td>Intermittent counter internet disconnection</td>
+          <td><span class="badge badge-risk-med">MED</span></td>
+          <td>Local SQLite database caches sales; listener buffers alerts; system performs batch auto-sync upon reconnection.</td>
+        </tr>
+        <tr>
+          <td><strong>R-06</strong></td>
+          <td>Merchant privacy concerns regarding notification reading</td>
+          <td><span class="badge badge-risk-low">LOW</span></td>
+          <td>Hardcoded package whitelist; immediately discards personal WhatsApp/SMS messages on-device with zero cloud upload.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div style="margin-top: 50px; padding-top: 20px; border-top: 1px solid var(--border); font-size: 13px; color: var(--text-muted); display: flex; justify-content: space-between;">
+      <div>PayTrack / Smart Merchant Specification</div>
+      <div>Confidential & Proprietary © 2026</div>
+    </div>
+  </div>
+
+</body>
+</html>
